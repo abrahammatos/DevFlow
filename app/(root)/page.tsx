@@ -1,74 +1,27 @@
-import { auth } from "@/auth";
+import Link from "next/link";
+
 import QuestionCard from "@/components/cards/QuestionCard";
 import HomeFilter from "@/components/filters/HomeFilter";
 import LocalSearch from "@/components/search/LocalSearch";
 import { Button } from "@/components/ui/button";
 import ROUTES from "@/constants/routes";
-import Link from "next/link";
-
-const questions = [
-  {
-    _id: "1",
-    title: "What is the difference between React and Angular?",
-    description: "I am trying to understand the differences between React and Angular. Can someone explain?",
-    tags: [
-      {
-        _id: "1",
-        name: "React",
-      },
-      {
-        _id: "2",
-        name: "Angular",
-      },
-    ],
-    author: {
-      _id: "1",
-      name: "John Doe",
-      image: "https://randomuser.me/api/portraits/men/1.jpg",
-    },
-    upVotes: 10,
-    answers: 5,
-    views: 100,
-    createdAt: new Date("2023-09-01T10:00:00Z"),
-  },
-  {
-    _id: "2",
-    title: "How to center a div in CSS?",
-    description: "I am trying to center a div in CSS. What is the best way to do this?",
-    tags: [
-      {
-        _id: "3",
-        name: "CSS",
-      },
-      {
-        _id: "4",
-        name: "HTML",
-      },
-    ],
-    author: {
-      _id: "2",
-      name: "Abraham Lincoln",
-      image: "https://randomuser.me/api/portraits/men/2.jpg",
-    },
-    upVotes: 435,
-    answers: 42,
-    views: 10034,
-    createdAt: new Date("2026-08-21T21:00:00Z"),
-  },
-];
+import { getQuestions } from "@/lib/actions/question.action";
 
 interface SearchParams {
   searchParams: Promise<{ [key: string]: string }>;
 }
 
 const Home = async ({ searchParams }: SearchParams) => {
-  const { query = "", filter = "" } = await searchParams;
+  const { page, pageSize, query, filter } = await searchParams;
 
-  const filteredQuestions = questions.filter((question) => {
-    const matchesQuery = question.title.toLowerCase().includes(query.toLowerCase());
-    const matchesFilter = filter ? question.tags.some((tag) => tag.name.toLowerCase() === filter.toLowerCase()) : true;
-    return matchesQuery && matchesFilter;
+  const { success, data, error } = await getQuestions({
+    page: Number(page) || 1,
+    pageSize: Number(pageSize) || 10,
+    query: query || "",
+    filter: filter || "",
   });
+
+  const { questions } = data || {};
 
   return (
     <>
@@ -80,14 +33,24 @@ const Home = async ({ searchParams }: SearchParams) => {
         </Button>
       </section>
       <section className="mt-11">
-        <LocalSearch route="/" imgSrc="/icons/search.svg" placeholder="Search questions..." otherClasses="fleX-1" />
+        <LocalSearch route="/" imgSrc="/icons/search.svg" placeholder="Search questions..." otherClasses="flex-1" />
       </section>
       <HomeFilter />
-      <div className="mt-10 flex w-full flex-col gap-6">
-        {filteredQuestions.map((question) => (
-          <QuestionCard key={question._id} question={question} />
-        ))}
-      </div>
+      {success ? (
+        <div className="mt-10 flex w-full flex-col gap-6">
+          {questions && questions.length > 0 ? (
+            questions.map((question) => <QuestionCard key={question._id} question={question} />)
+          ) : (
+            <div className="mt-10 flex w-full items-center justify-center">
+              <p className="text-dark400_light700">No questions found</p>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="mt-10 flex w-full items-center justify-center">
+          <p className="text-dark400_light700">{error?.message || "Failed to fetch questions"}</p>
+        </div>
+      )}
     </>
   );
 };

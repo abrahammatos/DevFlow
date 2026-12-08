@@ -1,17 +1,18 @@
-import ROUTES from "@/constants/routes";
-import { getTimeStamp } from "@/lib/utils";
 import Link from "next/link";
 import React from "react";
+
+import ROUTES from "@/constants/routes";
+import { getTimeStamp } from "@/lib/utils";
+
 import TagCard from "./TagCard";
 import Metric from "../Metric";
+import UserAvatar from "../UserAvatar";
 
-interface QuestionCardProps {
+interface Props {
   question: Question;
 }
 
-const QuestionCard = ({
-  question: { _id, title, tags, author, upVotes, answers, views, createdAt },
-}: QuestionCardProps) => {
+const QuestionCard = ({ question: { _id, title, tags, author, createdAt, upVotes, answers, views } }: Props) => {
   return (
     <div className="card-wrapper rounded-[10px] p-9 sm:px-11">
       <div className="flex flex-col-reverse items-start justify-between gap-5 sm:flex-row">
@@ -19,7 +20,8 @@ const QuestionCard = ({
           <span className="subtle-regular text-dark400_light700 line-clamp-1 flex sm:hidden">
             {getTimeStamp(createdAt)}
           </span>
-          <Link href={ROUTES.QUESTION(_id)} className="block">
+
+          <Link href={ROUTES.QUESTION(_id)}>
             <h3 className="sm:h3-semibold base-semibold text-dark200_light900 line-clamp-1 flex-1">{title}</h3>
           </Link>
         </div>
@@ -27,39 +29,38 @@ const QuestionCard = ({
 
       <div className="mt-3.5 flex w-full flex-wrap gap-2">
         {tags.map((tag: Tag) => (
-          <TagCard key={tag._id} name={tag.name} _id={tag._id} compact />
+          <TagCard key={tag._id} _id={tag._id} name={tag.name} compact />
         ))}
       </div>
 
       <div className="flex-between mt-6 w-full flex-wrap gap-3">
-        <Metric
-          imgUrl={author.image}
-          alt={author.name}
-          value={author.name}
-          title={` asked ${getTimeStamp(createdAt)}`}
-          href={ROUTES.PROFILE(author._id)}
-          textStyles="body-medium text-dark400_light700"
-          isAuthor
-        />
+        <div className="flex-center gap-1">
+          <UserAvatar id={author._id} name={author.name} imageUrl={author.image} className="size-5.5" />
+
+          <Link href={ROUTES.PROFILE(author._id)} className="body-medium text-dark400_light700 flex items-center gap-1">
+            {author.name}
+            <span className="small-regular line-clamp-1 max-sm:hidden">• asked {getTimeStamp(createdAt)}</span>
+          </Link>
+        </div>
 
         <div className="flex items-center gap-3 max-sm:flex-wrap max-sm:justify-start">
           <Metric
             imgUrl="/icons/like.svg"
-            alt="Upvotes"
+            alt="like"
             value={upVotes}
             title=" Votes"
             textStyles="small-medium text-dark400_light800"
           />
           <Metric
             imgUrl="/icons/message.svg"
-            alt="Answers"
+            alt="answers"
             value={answers}
             title=" Answers"
             textStyles="small-medium text-dark400_light800"
           />
           <Metric
             imgUrl="/icons/eye.svg"
-            alt="Views"
+            alt="views"
             value={views}
             title=" Views"
             textStyles="small-medium text-dark400_light800"
